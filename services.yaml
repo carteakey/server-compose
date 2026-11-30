@@ -152,6 +152,12 @@ services:
     branch: main
     path: docker-compose.yaml
 
+  sitewatcher:
+    source_type: github_raw
+    repo: NikKurkov/sitewatcher
+    branch: main
+    path: deploy/portainer/compose.yaml
+
   windmill:
     source_type: github_raw
     repo: windmill-labs/windmill

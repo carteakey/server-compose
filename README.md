@@ -87,6 +87,7 @@ Alternatively, use the excellent [Dockge](#dockge) to manage your stacks.
 |                    | [Grafana](https://grafana.com/)              | Multi-platform open source analytics and interactive visualization web application. | [GitHub](https://github.com/grafana/grafana) | [Compose](grafana) |
 |                    | [Scrutiny](https://github.com/AnalogJ/scrutiny) | WebUI for smartd S.M.A.R.T monitoring. | [GitHub](https://github.com/AnalogJ/scrutiny) | [Compose](scrutiny) |
 |                    | [Uptime Kuma](https://uptime.kuma.pet/)      | Lightweight and fancy self-hosted monitoring tool. | [GitHub](https://github.com/louislam/uptime-kuma) | [Compose](uptime-kuma) |
+|                    | [SiteWatcher](https://monitoring.kurkov.dev/demo) | Self-hosted website monitoring for uptime, response times, TLS and domain expiry. | [GitHub](https://github.com/NikKurkov/sitewatcher) | [Compose](sitewatcher) |
 |                    | [Speedtest Tracker](https://docs.speedtest-tracker.dev/) | Automated internet speed test scheduling with historical graphs. | [GitHub](https://github.com/alexjustesen/speedtest-tracker) | [Compose](speedtest-tracker) |
 |                    | [Beszel](https://beszel.dev/)               | Lightweight self-hosted server monitoring hub and agent with historical graphs. | [GitHub](https://github.com/warrenchen/beszel) | [Compose](beszel) |
 | **AI / LLM**       | [Ollama + Open WebUI](https://ollama.com/)   | Local LLM inference with a ChatGPT-style web interface. | [GitHub](https://github.com/ollama/ollama) | [Compose](ollama) |
