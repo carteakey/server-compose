@@ -512,10 +512,11 @@ def generate_d2_markup(
         ""
     ]
 
-    # Services joined by a connection go first in their stack, hub first, so
-    # in the 2-column grid each edge joins neighbouring cells (row 0 col 0 is
-    # next to row 0 col 1 and row 1 col 0). Otherwise d2 draws the edge
-    # straight across whatever sits between them.
+    # Services joined by a connection are placed next to each other in their
+    # stack's grid; otherwise d2 draws the edge straight across whatever sits
+    # between them. A grid with only `grid-columns` set fills column by column
+    # (index 0 is top-left, index 1 is below it, index `rows` is to its right),
+    # so a hub's neighbours go into slots 1 and `rows`.
     degree: dict[str, int] = {}
     neighbours: dict[str, list[str]] = {}
     for conn in connections or []:
@@ -526,16 +527,24 @@ def generate_d2_markup(
             neighbours.setdefault(a, []).append(b)
             neighbours.setdefault(b, []).append(a)
 
-    def connection_order(services: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def connection_order(services: list[dict[str, Any]], cols: int) -> list[dict[str, Any]]:
         names = [svc["name"] for svc in services]
-        ordered: list[str] = []
-        for hub in sorted((n for n in names if n in degree), key=lambda n: (-degree[n], n)):
-            for name in [hub, *sorted(neighbours.get(hub, []))]:
-                if name in names and name not in ordered:
-                    ordered.append(name)
-        ordered += [n for n in names if n not in ordered]
+        hubs = sorted((n for n in names if n in degree), key=lambda n: (-degree[n], n))
+        if not hubs:
+            return services
+        hub = hubs[0]
+        rows = -(-len(names) // cols)
+        adjacent_slots = [i for i in (1, rows if cols > 1 else None) if i is not None and i < len(names)]
+        slots: list[str | None] = [None] * len(names)
+        slots[0] = hub
+        placed = {hub}
+        for slot, name in zip(adjacent_slots, [n for n in sorted(neighbours.get(hub, [])) if n in names]):
+            slots[slot] = name
+            placed.add(name)
+        rest = iter([n for n in hubs if n not in placed] + [n for n in names if n not in placed and n not in hubs])
+        slots = [s if s is not None else next(rest) for s in slots]
         by_name = {svc["name"]: svc for svc in services}
-        return [by_name[n] for n in ordered]
+        return [by_name[n] for n in slots]
 
     # Group stacks by category
     categorized_stacks: dict[str, list[dict[str, Any]]] = {}
@@ -566,7 +575,7 @@ def generate_d2_markup(
             lines.append(f"      grid-columns: {grid_cols}")
             
             used_ids: set[str] = set()
-            for idx, svc in enumerate(connection_order(stack["services"]), start=1):
+            for idx, svc in enumerate(connection_order(stack["services"], grid_cols), start=1):
                 svc_id = d2_id(svc["name"])
                 if svc_id in used_ids:
                     svc_id = f"{svc_id}_{idx}"
