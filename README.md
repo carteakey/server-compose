@@ -193,18 +193,6 @@ The standalone `lidarr/` example is likewise documented as an intentionally
 unlisted README row because the combined `media-server` stack is the advertised
 catalog entry.
 
-The separate scheduled updater can still be blocked at its pull-request step
-by the repository's GitHub Actions permission setting (`GitHub Actions is not
-permitted to create or approve pull requests`). The validation gate is
-read-only and does not change that external setting.
-
-# Planning
-
-Committed implementation work is tracked in the
-[Server Compose Linear project](https://linear.app/carteakey/project/server-compose-7a4e19322863).
-The roadmap below is for ideas and possible future directions; do not duplicate
-committed Linear issues in it or in GitHub Issues.
-
 # Roadmap
 
 - List will continue to grow, but will try to not be overwhelming.
