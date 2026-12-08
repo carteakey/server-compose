@@ -14,7 +14,7 @@
 #   ./scan-services.sh exists <name>              # 0 if tracked, 1 otherwise
 #   ./scan-services.sh stars <owner/repo>         # fetch GitHub star count
 #   ./scan-services.sh scaffold <name> <repo> [compose_path] [branch]
-#        Creates <name>/ dir, fetches compose file, adds services.yaml entry.
+#        Creates <name>/ dir, fetches compose file, adds a services.yaml entry (fill in its catalog fields).
 # =============================================================================
 
 set -uo pipefail
@@ -161,6 +161,10 @@ cmd_scaffold() {
     cat >> "$SERVICES_FILE" <<EOF
 
   ${name}:
+    name: "${name}"
+    category: "TODO"
+    description: "TODO"
+    github: "${repo}"
     source_type: github_raw
     repo: ${repo}
     branch: ${fetched_branch}
@@ -170,7 +174,7 @@ EOF
 
     info "next steps:"
     echo "  1. review ${name}/docker-compose.yml and adjust ports/volumes" >&2
-    echo "  2. add a row to README.md applications table" >&2
+    echo "  2. fill in name/category/description in services.yaml, then run: python3 _scripts/build_catalog.py" >&2
     echo "  3. run: ./check-ports.sh to verify no conflicts" >&2
 }
 

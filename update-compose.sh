@@ -3,7 +3,7 @@
 # update-compose.sh — Auto-pull latest compose files from upstream sources
 # =============================================================================
 #
-# Reads services.yaml to discover upstream URLs, fetches the latest compose
+# Reads services.yaml (entries with source_type) to discover upstream URLs, fetches the latest compose
 # files, diffs them against local copies, and optionally backs up + replaces.
 #
 # Usage:
@@ -401,8 +401,12 @@ main() {
         services=("$TARGET_SERVICE")
     else
         services=()
-        while IFS= read -r line; do
-            services+=("$line")
+        # Only entries with upstream fields are pulled; the rest are
+        # maintained in this repo.
+        local svc
+        while IFS= read -r svc; do
+            # get_service_prop clobbers a global `line`, so use `svc` here.
+            get_service_prop "$svc" "source_type" &>/dev/null && services+=("$svc")
         done < <(get_service_names)
     fi
 

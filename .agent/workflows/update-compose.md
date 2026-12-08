@@ -11,7 +11,7 @@ This workflow describes how an LLM agent should add new services or update exist
 Each service lives in its own directory at the repo root:
 ```
 server-compose/
-├── services.yaml            # Upstream source registry
+├── services.yaml            # The single list of services (README table is generated from it)
 ├── update-compose.sh        # Auto-pull script
 ├── <service-name>/
 │   ├── docker-compose.yml   # Main compose file
@@ -35,7 +35,22 @@ Write a `docker-compose.yml` following these conventions:
 - Include inline comments explaining non-obvious settings
 - Pin image tags where appropriate (e.g., `image: lscr.io/linuxserver/radarr:latest`)
 
-### 2. Add an upstream source to `services.yaml` (if available)
+### 2. Add the service to `services.yaml` (required)
+
+Every service folder needs an entry. The README Applications table is generated from it; never edit the table by hand.
+
+```yaml
+  <service-name>:
+    name: "Display Name"
+    category: "Tools"            # reuse an existing category where possible
+    description: "One sentence, no pipe characters."
+    homepage: "https://example.org"   # optional
+    github: "owner/repo"              # optional
+```
+
+Then run `python3 _scripts/build_catalog.py` to regenerate the README table.
+
+### 2b. Add upstream fields (if available)
 
 // turbo
 Check if the upstream project publishes a standalone `docker-compose.yml` file. Verify the URL returns HTTP 200:
@@ -44,10 +59,11 @@ Check if the upstream project publishes a standalone `docker-compose.yml` file. 
 curl -s -o /dev/null -w "%{http_code}" "<candidate_url>"
 ```
 
-If the URL works, add an entry to `services.yaml`:
+If the URL works, add the upstream fields to the same entry:
 
 ```yaml
   <service-name>:
+    # ...catalog fields above...
     source_type: github_raw      # or github_release or url
     repo: owner/repo
     branch: main
@@ -59,7 +75,7 @@ Source types:
 - `github_raw` — for repos with compose files in the tree (most common)
 - `url` — for arbitrary download URLs
 
-**Important:** Many projects (e.g., Radarr, Sonarr, Jellyfin, Grafana) do NOT publish standalone compose files. Only add an entry if you can verify the URL works. It is perfectly fine to not have an entry — the service will simply be skipped by the auto-updater.
+**Important:** Many projects (e.g., Radarr, Sonarr, Jellyfin, Grafana) do NOT publish standalone compose files. Only add an entry if you can verify the URL works. It is perfectly fine to leave the upstream fields out — the service will simply be skipped by the auto-updater.
 
 ### 3. Create a README.md (optional)
 

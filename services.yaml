@@ -1,169 +1,553 @@
 # =============================================================================
-# services.yaml — Upstream source registry for auto-pulling compose files
+# services.yaml — the single list of every service in this repo
 # =============================================================================
 #
-# Source types:
-#   github_release — fetch from the latest GitHub release asset
-#   github_raw     — fetch raw file from a specific branch/path
-#   url            — fetch from an arbitrary URL
+# One entry per service folder. The key is the folder name.
+# Generated from this file (run `python3 _scripts/build_catalog.py`):
+#   - the Applications table in README.md
+#   - the list of compose files checked by _scripts/validate_catalog.py
+# Read directly by: update-compose.sh, gen-page.sh (via README),
+# _scripts/generate-diagram.py (via README), _scripts/check-upstreams.sh.
 #
-# Fields:
-#   source_type   (required) — one of the above
-#   repo          (required for github_*) — owner/repo
-#   asset         (required for github_release) — filename of the release asset
-#   branch        (optional for github_raw, default: main) — branch name
-#   path          (required for github_raw) — path within the repo
-#   url           (required for url type) — direct download URL
-#   compose_file  (optional, default: docker-compose.yml) — local filename
+# Catalog fields:
+#   name          (required) display name
+#   category      (required) README section; order of first appearance = order in README
+#   description   (required) one sentence
+#   homepage      (optional) project website, used as the name link
+#   github        (optional) owner/repo, shown as the GitHub link
+#   docs          (optional) docs URL, shown when there is no public GitHub repo
+#   anchor        (optional) HTML anchor id placed before the name
+#   listed        (optional, default true) false = keep out of the README table
+#
+# Upstream fields (optional) — let update-compose.sh pull the compose file:
+#   source_type   github_release | github_raw | url
+#   repo          owner/repo (github_*)
+#   asset         release asset filename (github_release)
+#   branch        branch (github_raw, default main)
+#   path          path in the repo (github_raw)
+#   url           direct URL (url)
+#   compose_file  local filename (default docker-compose.yml)
+#
+# Leave the upstream fields out when the compose file is maintained here
+# (e.g. prometheus: the upstream example is stale).
 # =============================================================================
 
 services:
 
-  # ── Media Streaming ──────────────────────────────────────────────────────
+  homepage:
+    name: "Homepage"
+    category: "Dashboard"
+    description: "A highly customizable homepage (or startpage / application dashboard) with Docker and service API integrations. Sample configurations are present for most of the listed apps."
+    homepage: "https://gethomepage.dev"
+    github: "gethomepage/homepage"
+
+  homarr:
+    name: "Homarr"
+    category: "Dashboard"
+    description: "Sleek server dashboard with Docker integration and service widgets."
+    homepage: "https://homarr.dev/"
+    github: "homarr-labs/homarr"
+
+  home-assistant:
+    name: "Home Assistant"
+    category: "Home Automation"
+    description: "Open source home automation that puts local control and privacy first."
+    homepage: "https://www.home-assistant.io"
+    github: "home-assistant/core"
+
+  traefik:
+    name: "Traefik"
+    category: "Networking"
+    description: "Cloud-native reverse proxy with automatic HTTPS and Docker integration."
+    homepage: "https://traefik.io/traefik/"
+    github: "traefik/traefik"
+
+  adguard-home:
+    name: "AdGuard Home"
+    category: "Networking"
+    description: "Network-wide DNS ad blocker and privacy protection."
+    homepage: "https://adguard.com/adguard-home.html"
+    github: "AdguardTeam/AdGuardHome"
+
+  pihole:
+    name: "Pi-hole"
+    category: "Networking"
+    description: "Network-wide DNS ad blocker (alternative to AdGuard Home)."
+    homepage: "https://pi-hole.net/"
+    github: "pi-hole/pi-hole"
+
+  cloudflare-tunnel:
+    name: "Cloudflare Tunnel"
+    category: "Networking"
+    description: "Expose local services securely to the Cloudflare network without opening router ports."
+    homepage: "https://www.cloudflare.com/products/tunnel/"
+    github: "cloudflare/cloudflared"
+
+  authentik:
+    name: "Authentik"
+    category: "Identity / SSO"
+    description: "Identity provider with SSO, LDAP, SAML, and OIDC support."
+    homepage: "https://goauthentik.io/"
+    github: "goauthentik/authentik"
+
+  plexmediaserver:
+    name: "Plex Media Server"
+    category: "Media Streaming"
+    description: "Centralized home media playback system with a powerful central server."
+    homepage: "https://www.plex.tv/"
+
+  jellyfin:
+    name: "Jellyfin"
+    category: "Media Streaming"
+    description: "Jellyfin is an alternative to the proprietary Emby and Plex, to provide media from a server to end-user devices via multiple apps."
+    homepage: "https://jellyfin.org"
+    github: "jellyfin/jellyfin"
+
+  navidrome:
+    name: "Navidrome Music Server"
+    category: "Media Streaming"
+    description: "Modern Music Server and Streamer, compatible with Subsonic/Airsonic."
+    homepage: "https://www.navidrome.org"
+    github: "navidrome/navidrome"
 
   tubearchivist:
+    name: "TubeArchivist"
+    category: "Media Streaming"
+    description: "Your self hosted YouTube media server."
+    homepage: "https://www.tubearchivist.com/"
+    github: "tubearchivist/tubearchivist"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
     repo: tubearchivist/tubearchivist
     branch: master
     path: docker-compose.yml
 
-    # ── File Sharing & Backup ───────────────────────────────────────────────
-
-  immich:
-    source_type: github_release
-    repo: immich-app/immich
-    asset: docker-compose.yml
-
-  paperless-ngx:
-    source_type: github_raw
-    repo: paperless-ngx/paperless-ngx
-    branch: main
-    path: docker/compose/docker-compose.postgres.yml
-
-  nextcloud:
-    source_type: github_raw
-    repo: nextcloud/docker
-    branch: main
-    path: .examples/docker-compose/insecure/postgres/apache/docker-compose.yml
-
-  # ── Container Management ────────────────────────────────────────────────
-
-  dockge:
-    source_type: github_raw
-    repo: louislam/dockge
-    branch: master
-    path: compose.yaml
-
-  # ── Server Monitoring ──────────────────────────────────────────────────
-
-  # ── Tools ───────────────────────────────────────────────────────────────
-
-  changedetection.io:
-    source_type: github_raw
-    repo: dgtlmoon/changedetection.io
-    branch: master
-    path: docker-compose.yml
-
-  # ── Finance ─────────────────────────────────────────────────────────────
-
-  firefly-iii:
-    source_type: github_raw
-    repo: firefly-iii/docker
-    branch: main
-    path: docker-compose.yml
-
-  actual-budget:
-    source_type: github_raw
-    repo: actualbudget/actual
-    branch: master
-    path: packages/sync-server/docker-compose.yml
-
-  # ── Media ───────────────────────────────────────────────────────────────
-
   audiobookshelf:
+    name: "Audiobookshelf"
+    category: "Media Streaming"
+    description: "Self-hosted audiobook and podcast server."
+    homepage: "https://www.audiobookshelf.org/"
+    github: "advplyr/audiobookshelf"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
     repo: advplyr/audiobookshelf
     branch: master
     path: docker-compose.yml
 
-  # ── Recipes ─────────────────────────────────────────────────────────────
+  stash:
+    name: "Stash"
+    category: "Media Streaming"
+    description: "An organizer and tagger for local media collections."
+    homepage: "https://stashapp.github.io/"
+    github: "stashapp/stash"
 
-  tandoor:
+  media-server:
+    name: "Combined Media Server"
+    category: "Media Streaming"
+    description: "Combined media server compose file containing Jellyfin, Sonarr, Radarr, Lidarr, Prowlarr, qBittorrent, Bazarr, Seerr, Readarr, FlareSolverr, and Pinchflat."
+
+  transmission-openvpn:
+    name: "Transmission-OpenVPN"
+    category: "Media Downloaders"
+    description: "Run Transmission (Torrent Downloader) only when OpenVPN has an active tunnel. All _arr_ applications will use it to download media."
+    homepage: "https://haugene.github.io/docker-transmission-openvpn/"
+    github: "haugene/docker-transmission-openvpn"
+
+  radarr:
+    name: "Radarr"
+    category: "Media Downloaders"
+    description: "Radarr is an independent fork of Sonarr reworked for automatically downloading movies via Usenet and BitTorrent, à la Couchpotato."
+    homepage: "https://radarr.video/"
+    github: "Radarr/Radarr"
+
+  sonarr:
+    name: "Sonarr"
+    category: "Media Downloaders"
+    description: "Automatic TV Shows downloader and manager for Usenet and BitTorrent."
+    homepage: "https://sonarr.tv/"
+    github: "Sonarr/Sonarr"
+
+  prowlarr:
+    name: "Prowlarr"
+    category: "Media Downloaders"
+    description: "Indexer manager/proxy built on the popular _arr_ stack to integrate with your PVR apps."
+    homepage: "https://wiki.servarr.com/prowlarr"
+    github: "Prowlarr/Prowlarr"
+
+  bazarr:
+    name: "Bazarr"
+    category: "Media Downloaders"
+    description: "Companion application to Sonarr and Radarr that manages and downloads subtitles."
+    homepage: "https://www.bazarr.media/"
+    github: "morpheus65535/bazarr"
+
+  immich:
+    name: "Immich"
+    category: "File Sharing & Backup"
+    description: "High performance self-hosted photo and video backup solution."
+    homepage: "https://immich.app/"
+    github: "immich-app/immich"
+    # upstream compose source for update-compose.sh
+    source_type: github_release
+    repo: immich-app/immich
+    asset: docker-compose.yml
+
+  nextcloud:
+    name: "Nextcloud"
+    category: "File Sharing & Backup"
+    description: "A safe home for all your data. Access & share your files, calendars, contacts, mail & more from any device, on your terms."
+    homepage: "https://nextcloud.com/install/#instructions-server"
+    github: "nextcloud/server"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
-    repo: TandoorRecipes/recipes
-    branch: develop
-    path: docs/install/docker/plain/docker-compose.yml
-
-  # ── RSS ──────────────────────────────────────────────────────────────────
-
-  freshrss:
-    source_type: github_raw
-    repo: FreshRSS/FreshRSS
-    branch: edge
-    path: Docker/freshrss/docker-compose.yml
-
-  # ── Notifications ───────────────────────────────────────────────────────
-
-  ntfy:
-    source_type: github_raw
-    repo: binwiederhier/ntfy
+    repo: nextcloud/docker
     branch: main
+    path: .examples/docker-compose/insecure/postgres/apache/docker-compose.yml
+
+  paperless-ngx:
+    name: "Paperless-ngx"
+    category: "File Sharing & Backup"
+    description: "Paperless-ngx is a document management system that transforms your physical documents into a searchable online archive so you can keep, well, less paper."
+    homepage: "https://docs.paperless-ngx.com"
+    github: "paperless-ngx/paperless-ngx"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: paperless-ngx/paperless-ngx
+    branch: main
+    path: docker/compose/docker-compose.postgres.yml
+
+  photoprism:
+    name: "PhotoPrism"
+    category: "File Sharing & Backup"
+    description: "AI-powered photo management and backup app with face/scene recognition."
+    homepage: "https://photoprism.app/"
+    github: "photoprism/photoprism"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: photoprism/photoprism
+    branch: develop
+    path: setup/docker/compose.yaml
+
+  vaultwarden:
+    name: "Vaultwarden"
+    category: "Password Management"
+    description: "Lightweight Bitwarden-compatible password manager server."
+    homepage: "https://github.com/dani-garcia/vaultwarden"
+    github: "dani-garcia/vaultwarden"
+
+  portainer:
+    name: "Portainer"
+    category: "Container Management"
+    description: "Lightweight management UI for Docker containers."
+    homepage: "https://www.portainer.io"
+    github: "portainer/portainer"
+
+  watchtower:
+    name: "Watchtower"
+    category: "Container Management"
+    description: "Automates Docker container base image updates (maintained fork; the original containrrr project was archived in Dec 2025)."
+    homepage: "https://watchtower.nickfedor.com/"
+    github: "nicholas-fedor/watchtower"
+
+  dockge:
+    name: "Dockge"
+    category: "Container Management"
+    description: "A fancy, easy-to-use and reactive self-hosted docker compose.yaml stack-oriented manager."
+    homepage: "https://dockge.kuma.pet"
+    github: "louislam/dockge"
+    anchor: "dockge"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: louislam/dockge
+    branch: master
+    path: compose.yaml
+
+  epicgames-freegames:
+    name: "Epic Games Store Weekly Free Games"
+    category: "Tools"
+    description: "Automatically redeem promotional free games from the Epic Games Store."
+    homepage: "https://hub.docker.com/r/charlocharlie/epicgames-freegames"
+    github: "claabs/epicgames-freegames-node"
+
+  pyload:
+    name: "pyLoad"
+    category: "Tools"
+    description: "Free & Open Source lightweight download manager written in Python."
+    homepage: "https://pyload.net"
+    github: "pyload/pyload"
+
+  changedetection.io:
+    name: "changedetection.io"
+    category: "Tools"
+    description: "Web Site Change Detection and notifications."
+    homepage: "https://github.com/dgtlmoon/changedetection.io"
+    github: "dgtlmoon/changedetection.io"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: dgtlmoon/changedetection.io
+    branch: master
     path: docker-compose.yml
 
-  # ── Search ──────────────────────────────────────────────────────────────
+  fileflows:
+    name: "FileFlows"
+    category: "Tools"
+    description: "Fileflows lets you process files through a simple rule flow."
+    homepage: "https://fileflows.com/"
+    docs: "https://fileflows.com/docs"
+
+  stirling-pdf:
+    name: "Stirling PDF"
+    category: "Tools"
+    description: "Self-hosted PDF manipulation tool (merge, split, convert, OCR)."
+    homepage: "https://stirlingpdf.io/"
+    github: "Stirling-Tools/Stirling-PDF"
+
+  it-tools:
+    name: "IT Tools"
+    category: "Tools"
+    description: "Collection of handy developer utilities (hash generators, encoders, etc)."
+    homepage: "https://it-tools.tech/"
+    github: "CorentinTh/it-tools"
 
   searxng:
+    name: "SearXNG"
+    category: "Tools"
+    description: "Privacy-respecting meta search engine aggregating 70+ sources."
+    homepage: "https://docs.searxng.org/"
+    github: "searxng/searxng"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
     repo: searxng/searxng
     branch: master
     path: container/docker-compose.yml
     compose_file: docker-compose.yml
 
-  linkding:
+  upsnap:
+    name: "UpSnap"
+    category: "Tools"
+    description: "Wake-on-LAN dashboard to wake up network devices on demand."
+    homepage: "https://github.com/seriousm4x/upsnap"
+    github: "seriousm4x/upsnap"
+
+  kiwix:
+    name: "Kiwix"
+    category: "Tools"
+    description: "Offline reader for Wikipedia, StackExchange, and other online wikis."
+    homepage: "https://www.kiwix.org/"
+    github: "kiwix/kiwix-tools"
+
+  filebrowser:
+    name: "FileBrowser Quantum"
+    category: "Tools"
+    description: "Web-based file manager to browse, upload, download, and share files (active successor to the archived File Browser)."
+    homepage: "https://filebrowserquantum.com/"
+    github: "gtsteffaniak/filebrowser"
+
+  firefly-iii:
+    name: "Firefly III"
+    category: "Finance"
+    description: "\"Firefly III\" is a (self-hosted) manager for your personal finances."
+    homepage: "https://www.firefly-iii.org"
+    github: "firefly-iii/firefly-iii"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
-    repo: sissbruecker/linkding
-    branch: master
+    repo: firefly-iii/docker
+    branch: main
     path: docker-compose.yml
 
-  photoprism:
+  actual-budget:
+    name: "Actual Budget"
+    category: "Finance"
+    description: "Actual Budget is a super fast and privacy-focused app for managing your finances."
+    homepage: "https://actualbudget.org"
+    github: "actualbudget/actual"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
-    repo: photoprism/photoprism
-    branch: develop
-    path: setup/docker/compose.yaml
+    repo: actualbudget/actual
+    branch: master
+    path: packages/sync-server/docker-compose.yml
+
+  cadvisor:
+    name: "cAdvisor"
+    category: "Server Monitoring"
+    description: "Automatically monitors container metrics."
+    homepage: "https://github.com/google/cadvisor"
+    github: "google/cadvisor"
+
+  prometheus:
+    name: "Prometheus"
+    category: "Server Monitoring"
+    description: "Open-source monitoring system."
+    homepage: "https://prometheus.io/"
+    github: "prometheus/prometheus"
+
+  node-exporter:
+    name: "node-exporter"
+    category: "Server Monitoring"
+    description: "Exposes hardware- and kernel-related metrics."
+    homepage: "https://github.com/prometheus/node_exporter"
+    github: "prometheus/node_exporter"
+
+  grafana:
+    name: "Grafana"
+    category: "Server Monitoring"
+    description: "Multi-platform open source analytics and interactive visualization web application."
+    homepage: "https://grafana.com/"
+    github: "grafana/grafana"
+
+  scrutiny:
+    name: "Scrutiny"
+    category: "Server Monitoring"
+    description: "WebUI for smartd S.M.A.R.T monitoring."
+    homepage: "https://github.com/AnalogJ/scrutiny"
+    github: "AnalogJ/scrutiny"
+
+  uptime-kuma:
+    name: "Uptime Kuma"
+    category: "Server Monitoring"
+    description: "Lightweight and fancy self-hosted monitoring tool."
+    homepage: "https://uptime.kuma.pet/"
+    github: "louislam/uptime-kuma"
+
+  speedtest-tracker:
+    name: "Speedtest Tracker"
+    category: "Server Monitoring"
+    description: "Automated internet speed test scheduling with historical graphs."
+    homepage: "https://docs.speedtest-tracker.dev/"
+    github: "alexjustesen/speedtest-tracker"
+
+  beszel:
+    name: "Beszel"
+    category: "Server Monitoring"
+    description: "Lightweight self-hosted server monitoring hub and agent with historical graphs."
+    homepage: "https://beszel.dev/"
+    github: "henrygd/beszel"
+
+  ollama:
+    name: "Ollama + Open WebUI"
+    category: "AI / LLM"
+    description: "Local LLM inference with a ChatGPT-style web interface."
+    homepage: "https://ollama.com/"
+    github: "ollama/ollama"
 
   firecrawl:
+    name: "Firecrawl"
+    category: "AI / LLM"
+    description: "API service that crawls any URL and converts it to LLM-friendly Markdown."
+    homepage: "https://www.firecrawl.dev/"
+    github: "firecrawl/firecrawl"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
     repo: firecrawl/firecrawl
     branch: main
     path: docker-compose.yaml
 
+  gitea:
+    name: "Gitea"
+    category: "Dev Tools"
+    description: "Lightweight self-hosted Git service (GitHub/GitLab alternative)."
+    homepage: "https://about.gitea.com/"
+    github: "go-gitea/gitea"
+
   windmill:
+    name: "Windmill"
+    category: "Dev Tools"
+    description: "Developer platform to build multi-step workflows, scripts, and internal tools."
+    homepage: "https://www.windmill.dev/"
+    github: "windmill-labs/windmill"
+    # upstream compose source for update-compose.sh
     source_type: github_raw
     repo: windmill-labs/windmill
     branch: main
     path: docker-compose.yml
 
-  # ─────────────────────────────────────────────────────────────────────────
-  # The following services do NOT publish standalone docker-compose.yml files
-  # in their upstream repos. They are managed via linuxserver.io images or
-  # have compose examples only embedded in READMEs/docs:
-  #
-  #   jellyfin, radarr, sonarr, prowlarr, bazarr, lidarr,
-  #   grafana, portainer, home-assistant, fileflows,
-  #   uptime-kuma, vaultwarden, stirling-pdf, it-tools,
-  #   ollama, speedtest-tracker, gitea, traefik,
-  #   adguard-home, authentik, mealie, calibre-web, n8n,
-  #   beszel, cloudflare-tunnel, upsnap, kiwix, kavita,
-  #   stash, filebrowser, media-server
-  #
-  # To track these, you can add a community source or your own fork URL.
-  # ─────────────────────────────────────────────────────────────────────────
+  tandoor:
+    name: "Tandoor Recipes"
+    category: "Recipes"
+    description: "Recipe manager and meal planner for your household."
+    homepage: "https://tandoor.dev/"
+    github: "TandoorRecipes/recipes"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: TandoorRecipes/recipes
+    branch: develop
+    path: docs/install/docker/plain/docker-compose.yml
 
-  # Add more services here as needed. Services not listed are skipped.
-  # Template:
-  #
-  #   my-service:
-  #     source_type: github_raw      # or github_release or url
-  #     repo: owner/repo
-  #     branch: main
-  #     path: docker-compose.yml
+  mealie:
+    name: "Mealie"
+    category: "Recipes"
+    description: "Intuitive recipe manager with meal planning and recipe scraping."
+    homepage: "https://mealie.io/"
+    github: "mealie-recipes/mealie"
+
+  calibre-web:
+    name: "Calibre-Web"
+    category: "Books"
+    description: "Web-based ebook management and reader powered by Calibre."
+    homepage: "https://github.com/janeczku/calibre-web"
+    github: "janeczku/calibre-web"
+
+  kavita:
+    name: "Kavita"
+    category: "Books"
+    description: "Comic, manga, and book library server with a clean responsive UI."
+    homepage: "https://www.kavitareader.com/"
+    github: "Kareadita/Kavita"
+
+  memos:
+    name: "Memos"
+    category: "Notes"
+    description: "Lightweight, privacy-first note-taking and micro-journaling server with a clean UI."
+    homepage: "https://usememos.com/"
+    github: "usememos/memos"
+
+  linkding:
+    name: "Linkding"
+    category: "Notes"
+    description: "Minimalist, fast, self-hosted bookmark manager written in Python."
+    homepage: "https://github.com/sissbruecker/linkding"
+    github: "sissbruecker/linkding"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: sissbruecker/linkding
+    branch: master
+    path: docker-compose.yml
+
+  freshrss:
+    name: "FreshRSS"
+    category: "RSS"
+    description: "Self-hosted RSS feed aggregator, lightweight and customizable."
+    homepage: "https://freshrss.org/"
+    github: "FreshRSS/FreshRSS"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: FreshRSS/FreshRSS
+    branch: edge
+    path: Docker/freshrss/docker-compose.yml
+
+  ntfy:
+    name: "ntfy"
+    category: "Notifications"
+    description: "Simple push notification service with HTTP API (UnifiedPush)."
+    homepage: "https://ntfy.sh/"
+    github: "binwiederhier/ntfy"
+    # upstream compose source for update-compose.sh
+    source_type: github_raw
+    repo: binwiederhier/ntfy
+    branch: main
+    path: docker-compose.yml
+
+  n8n:
+    name: "n8n"
+    category: "Automation"
+    description: "Workflow automation tool (Zapier/Make alternative) with 400+ integrations."
+    homepage: "https://n8n.io/"
+    github: "n8n-io/n8n"
+
+  lidarr:
+    name: "Lidarr"
+    category: "Media Downloaders"
+    description: "Music collection manager for Usenet and BitTorrent users. Standalone example; the combined media-server stack also includes it."
+    homepage: "https://lidarr.audio/"
+    github: "Lidarr/Lidarr"
+    listed: false
