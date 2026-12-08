@@ -65,12 +65,6 @@ services:
 
   # ── Server Monitoring ──────────────────────────────────────────────────
 
-  prometheus:
-    source_type: github_raw
-    repo: vegasbrianc/prometheus
-    branch: master
-    path: docker-compose.yml
-
   # ── Tools ───────────────────────────────────────────────────────────────
 
   changedetection.io:
