@@ -14,8 +14,9 @@ ignored_directories:
   - "_assets"
   - "_scripts"
   - "docs"
-  - "scratch"
+  - "tests"
   - "archive"
+  # Standalone examples already drawn as part of the media-server stack
   - "sonarr"
   - "radarr"
   - "lidarr"
@@ -24,13 +25,9 @@ ignored_directories:
   - "jellyfin"
   - "transmission-openvpn"
 
-# Custom Category override mapping for folders.
-# If a folder isn't listed here, the script tries to extract the category 
-# from the README.md table. If that fails too, it falls back to 'Other Services'.
-categories:
-  actual-budget: "Finance"
-  changedetection.io: "Tools"
-  media-server: "Media"
+# Category overrides for folders (optional). Categories normally come from
+# services.yaml; anything missing falls back to 'Other Services'.
+categories: {}
 
 # Service-specific custom icons. 
 # Overrides standard rules. Supports dashboard-icons variable substitution:
