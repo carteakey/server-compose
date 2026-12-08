@@ -458,9 +458,21 @@ fleet: "Services registry" {
 
   }
 
-  media: "Media" {
+  media_streaming: "Media Streaming" {
     class: category
     grid-columns: 2
+
+    audiobookshelf: "audiobookshelf" {
+      class: stack
+      grid-columns: 1
+      audiobookshelf: "audiobookshelf (13378)" {
+        class: icon
+        shape: image
+        width: 144
+        height: 144
+        icon: ${di}/audiobookshelf.svg
+      }
+    }
 
     media_server: "media-server" {
       class: stack
@@ -541,24 +553,6 @@ fleet: "Services registry" {
         width: 144
         height: 144
         icon: ${di}/sonarr.svg
-      }
-    }
-
-  }
-
-  media_streaming: "Media Streaming" {
-    class: category
-    grid-columns: 2
-
-    audiobookshelf: "audiobookshelf" {
-      class: stack
-      grid-columns: 1
-      audiobookshelf: "audiobookshelf (13378)" {
-        class: icon
-        shape: image
-        width: 144
-        height: 144
-        icon: ${di}/audiobookshelf.svg
       }
     }
 
@@ -1054,5 +1048,5 @@ fleet: "Services registry" {
 }
 
 # Network / Dependency Connections
-fleet.media.media_server.sonarr -> fleet.media.media_server.qbittorrent: "Downloads Torrent"
-fleet.media.media_server.radarr -> fleet.media.media_server.qbittorrent: "Downloads Torrent"
+fleet.media_streaming.media_server.sonarr -> fleet.media_streaming.media_server.qbittorrent: "Downloads Torrent"
+fleet.media_streaming.media_server.radarr -> fleet.media_streaming.media_server.qbittorrent: "Downloads Torrent"
