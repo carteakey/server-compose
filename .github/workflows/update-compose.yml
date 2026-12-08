@@ -33,7 +33,9 @@ jobs:
       - name: Detect changes
         id: diff
         run: |
-          if git diff --quiet; then
+          # Ignore docs/index.html on its own: gen-page.sh stamps the build
+          # time, so it always differs even when no compose file changed.
+          if git diff --quiet -- . ':!docs/index.html'; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
