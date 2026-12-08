@@ -27,16 +27,7 @@ services:
     branch: master
     path: docker-compose.yml
 
-  # ── Media Downloaders ───────────────────────────────────────────────────
-
-
-  lidarr-on-steroids:
-    source_type: github_raw
-    repo: youegraillot/lidarr-on-steroids
-    branch: main
-    path: docker-compose.yml
-
-  # ── File Sharing & Backup ───────────────────────────────────────────────
+    # ── File Sharing & Backup ───────────────────────────────────────────────
 
   immich:
     source_type: github_release
