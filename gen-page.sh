@@ -5,7 +5,7 @@
 #
 # Emits a single self-contained HTML file with inline CSS + vanilla JS for
 # search and category filtering. Intended to be served via GitHub Pages
-# (Settings → Pages → Branch: main, Folder: /docs).
+# (built and deployed to GitHub Pages by .github/workflows/pages.yml; docs/ is not committed).
 # =============================================================================
 
 set -euo pipefail

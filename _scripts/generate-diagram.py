@@ -512,6 +512,31 @@ def generate_d2_markup(
         ""
     ]
 
+    # Services joined by a connection go first in their stack, hub first, so
+    # in the 2-column grid each edge joins neighbouring cells (row 0 col 0 is
+    # next to row 0 col 1 and row 1 col 0). Otherwise d2 draws the edge
+    # straight across whatever sits between them.
+    degree: dict[str, int] = {}
+    neighbours: dict[str, list[str]] = {}
+    for conn in connections or []:
+        a, b = conn.get("from"), conn.get("to")
+        if a and b:
+            degree[a] = degree.get(a, 0) + 1
+            degree[b] = degree.get(b, 0) + 1
+            neighbours.setdefault(a, []).append(b)
+            neighbours.setdefault(b, []).append(a)
+
+    def connection_order(services: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        names = [svc["name"] for svc in services]
+        ordered: list[str] = []
+        for hub in sorted((n for n in names if n in degree), key=lambda n: (-degree[n], n)):
+            for name in [hub, *sorted(neighbours.get(hub, []))]:
+                if name in names and name not in ordered:
+                    ordered.append(name)
+        ordered += [n for n in names if n not in ordered]
+        by_name = {svc["name"]: svc for svc in services}
+        return [by_name[n] for n in ordered]
+
     # Group stacks by category
     categorized_stacks: dict[str, list[dict[str, Any]]] = {}
     for s in stacks:
@@ -541,7 +566,7 @@ def generate_d2_markup(
             lines.append(f"      grid-columns: {grid_cols}")
             
             used_ids: set[str] = set()
-            for idx, svc in enumerate(stack["services"], start=1):
+            for idx, svc in enumerate(connection_order(stack["services"]), start=1):
                 svc_id = d2_id(svc["name"])
                 if svc_id in used_ids:
                     svc_id = f"{svc_id}_{idx}"
