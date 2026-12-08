@@ -1,0 +1,84 @@
+name: Publish catalog site and diagrams
+
+# Builds the catalog page and architecture diagrams and deploys them to
+# GitHub Pages. Nothing generated is committed to the repository.
+#   https://carteakey.github.io/server-compose/
+#   https://carteakey.github.io/server-compose/diagrams/architecture-overview.svg
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --no-input --quiet pyyaml
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+
+      - name: Generate catalog page
+        run: ./gen-page.sh
+
+      - name: Generate D2 markup
+        run: |
+          python3 _scripts/generate-diagram.py --config diagram-config.yaml
+          python3 _scripts/generate-diagram.py --config diagram-config.yaml --anonymize
+
+      - name: Render D2 to SVG and PNG
+        run: |
+          for f in docs/diagrams/*.d2; do
+            name=$(basename "$f" .d2)
+            docker run --rm -v "${PWD}/docs/diagrams:/work" \
+              terrastruct/d2:v0.10.1 \
+              --layout elk \
+              --elk-nodeNodeBetweenLayers=70 \
+              --elk-padding="[top=50,left=50,bottom=50,right=50]" \
+              --pad 80 "/work/$name.d2" "/work/$name.svg"
+          done
+          sudo chown -R "$(id -u):$(id -g)" docs/diagrams
+          for f in docs/diagrams/*.svg; do
+            name=$(basename "$f" .svg)
+            rsvg-convert --keep-aspect-ratio --width 3840 --height 2160 "$f" -o "docs/diagrams/$name.png"
+          done
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/diagrams
+          cp docs/index.html _site/
+          cp docs/diagrams/*.svg docs/diagrams/*.png docs/diagrams/*.d2 _site/diagrams/
+          ls -la _site _site/diagrams
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

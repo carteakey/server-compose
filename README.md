@@ -6,7 +6,7 @@ A collection of sample [docker compose](https://docs.docker.com/compose/) files 
 
 ## Stack Architecture
 
-![Architecture Overview](docs/diagrams/architecture-overview.svg)
+![Architecture Overview](https://carteakey.github.io/server-compose/diagrams/architecture-overview.svg)
 
 # How to Use
 

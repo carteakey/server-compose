@@ -32,18 +32,15 @@ jobs:
         # file; we don't want those in the PR.
         run: find . -name '*.bak.*' -type f -delete
 
-      - name: Regenerate service READMEs, .env.example files and static page
+      - name: Regenerate service READMEs and .env.example files
         run: |
           python3 -m pip install --disable-pip-version-check --no-input --quiet pyyaml
           python3 _scripts/build_catalog.py
-          ./gen-page.sh
 
       - name: Detect changes
         id: diff
         run: |
-          # Ignore docs/index.html on its own: gen-page.sh stamps the build
-          # time, so it always differs even when no compose file changed.
-          if git diff --quiet -- . ':!docs/index.html'; then
+          if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -61,7 +58,7 @@ jobs:
           rc=$?
           set -e
           {
-            echo "Automated weekly pull of upstream compose files via \`update-compose.sh\`, plus a regenerated \`docs/index.html\`."
+            echo "Automated weekly pull of upstream compose files via \`update-compose.sh\`, plus regenerated service READMEs and \`.env.example\` files."
             echo
             echo "**Review diffs carefully before merging** — upstream services may have introduced breaking changes (new env vars, image renames, major database versions, volume layout changes)."
             echo

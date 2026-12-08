@@ -108,57 +108,9 @@ connections:
 
 ## CI/CD Automation (GitHub Actions)
 
-Add the following workflow file under `.github/workflows/render-diagrams.yaml` to automatically regenerate your architecture diagram and commit it back to your repository on every push:
+In this repository the diagrams are built by [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) on every push to `main`. It generates the D2 markup (normal and `--anonymize`), renders SVG with the pinned `terrastruct/d2` image and PNG with `rsvg-convert`, then deploys them to GitHub Pages with the catalog page. Nothing is committed back to the repository:
 
-```yaml
-name: Generate Stacks Diagram
-on:
-  push:
-    branches: [main]
-    paths:
-      - "**/docker-compose.y*ml"
-      - "**/compose.y*ml"
-      - "diagram-config.yaml"
-      - "_scripts/generate-diagram.py"
-  workflow_dispatch:
+- https://carteakey.github.io/server-compose/diagrams/architecture-overview.svg
+- https://carteakey.github.io/server-compose/diagrams/architecture-overview-anon.svg
 
-jobs:
-  render:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-
-      - name: Install dependencies
-        run: pip install PyYAML
-
-      - name: Generate D2 markup
-        run: |
-          python3 _scripts/generate-diagram.py --config diagram-config.yaml
-
-      - name: Render D2 to SVG/PNG
-        run: |
-          # Install D2 CLI in CI environment
-          curl -fsSL https://d2lang.com/install.sh | sh
-          
-          # Render the D2 source file
-          d2 --layout=elk --pad=40 docs/diagrams/architecture-overview.d2 docs/diagrams/architecture-overview.svg
-
-      - name: Commit and Push Changes
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/diagrams/
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(diagram): regenerate architecture diagrams [skip ci]"
-            git push
-          fi
-```
+Categories come from `services.yaml` (with `categories` overrides in `diagram-config.yaml`). Services that appear in `connections` are placed next to each other in their stack, so edges don't cross other icons.
