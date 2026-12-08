@@ -1,0 +1,41 @@
+name: Check upstream health
+
+on:
+  schedule:
+    # 1st of each month, 10:00 UTC
+    - cron: '0 10 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scan README and services.yaml upstreams
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          _scripts/check-upstreams.sh > report.md
+          echo "flagged=$([ $? -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update tracking issue
+        if: steps.scan.outputs.flagged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream health: archived or stale services"
+          num=$(gh issue list --state open --label upstream-health --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file report.md
+          else
+            gh label create upstream-health --color D93F0B --force
+            gh issue create --title "$title" --label upstream-health --body-file report.md
+          fi
