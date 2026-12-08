@@ -13,6 +13,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 README="${SCRIPT_DIR}/README.md"
 OUT="${SCRIPT_DIR}/docs/index.html"
+mkdir -p "$(dirname "$OUT")"
 if git config --get remote.origin.url &>/dev/null; then
     REMOTE_URL=$(git config --get remote.origin.url)
     # Convert git@github.com:owner/repo.git to https://github.com/owner/repo
