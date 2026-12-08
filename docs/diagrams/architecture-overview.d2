@@ -62,7 +62,7 @@ fleet: "Services registry" {
     firecrawl: "firecrawl" {
       class: stack
       grid-columns: 2
-      api: "api (\${INTERNAL_PORT)"
+      api: "api (3002)"
       api.class: service
       foundationdb: "foundationdb"
       foundationdb.class: service
@@ -681,7 +681,7 @@ fleet: "Services registry" {
     linkding: "linkding" {
       class: stack
       grid-columns: 1
-      linkding: "linkding (-9090})" {
+      linkding: "linkding (9090)" {
         class: icon
         shape: image
         width: 144
@@ -1008,7 +1008,7 @@ fleet: "Services registry" {
     searxng: "searxng" {
       class: stack
       grid-columns: 1
-      core: "core (\${SEARXNG_PORT)" {
+      core: "core (8080)" {
         class: icon
         shape: image
         width: 144
