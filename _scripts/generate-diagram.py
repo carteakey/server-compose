@@ -298,6 +298,25 @@ def parse_readme_categories(readme_path: Path) -> dict[str, str]:
     return mapping
 
 
+def parse_services_categories(services_path: Path) -> dict[str, str]:
+    """Map folder name -> category from a services.yaml with `category:` fields."""
+    if not services_path.exists():
+        return {}
+    try:
+        data = parse_yaml_file(services_path)
+    except Exception as e:
+        print(f"Warning: could not parse {services_path}: {e}")
+        return {}
+    services = data.get("services") if isinstance(data, dict) else None
+    if not isinstance(services, dict):
+        return {}
+    return {
+        name: entry["category"]
+        for name, entry in services.items()
+        if isinstance(entry, dict) and isinstance(entry.get("category"), str)
+    }
+
+
 def get_image_name(image: str | None) -> str:
     """Extracts a simple image name without registry or tags."""
     if not image:
@@ -614,15 +633,12 @@ def main() -> int:
     discovered = discover_services(root_path, ignored_dirs)
     
     # 3. Categorize stacks
-    # First priority: categories defined in config
-    category_mapping = config.get("categories", {})
-    
-    # Second priority: parse from README.md applications table
-    readme_path = root_path / "README.md"
-    readme_mapping = parse_readme_categories(readme_path)
-    
-    # Combine (config overrides README mapping)
-    combined_mapping = {**readme_mapping, **category_mapping}
+    # Priority: config overrides > services.yaml (the repo's list of services)
+    # > README.md applications table (for repos without services.yaml).
+    category_mapping = config.get("categories") or {}
+    readme_mapping = parse_readme_categories(root_path / "README.md")
+    services_mapping = parse_services_categories(root_path / "services.yaml")
+    combined_mapping = {**readme_mapping, **services_mapping, **category_mapping}
     
     # 4. Generate D2 diagram markup
     d2_markup = generate_d2_markup(discovered, combined_mapping, config, anonymize=args.anonymize)
