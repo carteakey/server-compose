@@ -83,6 +83,8 @@ services:
       - "8686:8686"
     restart: unless-stopped
 
+  # NOTE: Readarr was retired upstream in June 2025 (repo archived, metadata server offline).
+  # Kept for existing installs; consider removing it or switching to an alternative.
   readarr:
     image: ghcr.io/hotio/readarr:latest
     container_name: readarr
