@@ -39,3 +39,12 @@ jobs:
             gh label create upstream-health --color D93F0B --force
             gh issue create --title "$title" --label upstream-health --body-file report.md
           fi
+
+      - name: Close tracking issue when everything is healthy
+        if: steps.scan.outputs.flagged == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for num in $(gh issue list --state open --label upstream-health --json number --jq '.[].number'); do
+            gh issue close "$num" --comment "All upstream repos are healthy as of $(date -u +%Y-%m-%d). Closing automatically; a new issue opens if anything regresses."
+          done
