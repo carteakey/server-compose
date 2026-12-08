@@ -8,6 +8,6 @@ services:
     volumes:
       - ./data:/data
     environment:
-      - DOMAIN=https://<your_domain>
+      - DOMAIN=${DOMAIN:-http://localhost:8093}
       # - SIGNUPS_ALLOWED=false
       # - ADMIN_TOKEN=<your_admin_token>

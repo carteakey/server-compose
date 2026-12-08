@@ -3,13 +3,13 @@ services:
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Canada/Eastern
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
     volumes:
       - ./config:/config
-      - /path/to/Movies:/movies #optional
-      - /path/to/Downloads:/downloads #optional
+      - ${MOVIES_PATH:-./movies}:/movies #optional
+      - ${DOWNLOADS_PATH:-./downloads}:/downloads #optional
     ports:
       - 7878:7878
     restart: unless-stopped

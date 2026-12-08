@@ -6,4 +6,4 @@ services:
     restart: unless-stopped
     volumes:
       - "./data:/data"
-      - "/path/to/Music:/music:ro"
+      - "${MUSIC_PATH:-./music}:/music:ro"

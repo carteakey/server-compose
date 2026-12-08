@@ -20,8 +20,12 @@ git clone https://github.com/carteakey/server-compose.git
 ```bash
 cd <<your application>>
 ```
-- Replace &lt;parameters&gt; with your values. More details on each application's link and README.md of each folder.
-- Spin up the docker image.
+- Read the folder's `README.md`. It lists the ports, data folders and settings.
+- If the folder has a `.env.example`, copy it to `.env` and edit the values. Settings with a default work as-is; anything marked **required** (passwords, keys) must be set.
+```bash
+cp .env.example .env
+```
+- Spin up the containers.
 ```bash
 docker compose up -d
 ```

@@ -11,7 +11,7 @@ services:
       - ./etc-pihole:/etc/pihole
       - ./etc-dnsmasq.d:/etc/dnsmasq.d
     environment:
-      - TZ=<your_timezone>
-      - WEBPASSWORD=<your_admin_password>
+      - TZ=${TZ:-Etc/UTC}
+      - WEBPASSWORD=${PIHOLE_PASSWORD:?set PIHOLE_PASSWORD in .env (see .env.example)}
     cap_add:
       - NET_ADMIN

@@ -3,13 +3,13 @@ services:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Canada/Eastern
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
     volumes:
       - ./config:/config
-      - /path/to/Movies:/movies #optional
-      - /path/to/TV:/tv #optional
+      - ${MOVIES_PATH:-./movies}:/movies #optional
+      - ${TV_PATH:-./tv}:/tv #optional
     ports:
       - 6767:6767
     restart: unless-stopped

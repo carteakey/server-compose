@@ -9,7 +9,7 @@ services:
     volumes:
       - ./config:/config
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=<your_timezone>
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - DB_CONNECTION=sqlite

@@ -9,5 +9,5 @@ services:
       - ./data:/app/data
     environment:
       - ALLOW_SIGNUP=true
-      - TZ=<your_timezone>
+      - TZ=${TZ:-Etc/UTC}
       - BASE_URL=http://localhost:9925
