@@ -143,6 +143,29 @@ def d2_id(value: str) -> str:
     return ident
 
 
+_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?:(:?[-?+])((?:[^{}]|\$\{[^}]*\})*))?\}")
+
+
+def resolve_compose_vars(value: str) -> str:
+    """Replace ${VAR:-default} with its default so labels show real ports.
+
+    ${VAR:+...} (only set when VAR is set) becomes empty; a variable with no
+    default is shown as its name.
+    """
+    def repl(m: re.Match[str]) -> str:
+        name, op, arg = m.group(1), m.group(2) or "", m.group(3) or ""
+        if op in (":-", "-"):
+            return resolve_compose_vars(arg)
+        if op in (":+", "+"):
+            return ""
+        return name
+
+    previous = None
+    while previous != value:
+        previous, value = value, _VAR_RE.sub(repl, value)
+    return value
+
+
 def normalize_ports(raw_ports: Any) -> list[str]:
     """Extracts published host ports from Docker Compose port specifications."""
     if not raw_ports:
@@ -150,6 +173,7 @@ def normalize_ports(raw_ports: Any) -> list[str]:
     ports: list[str] = []
     for item in raw_ports:
         if isinstance(item, str):
+            item = resolve_compose_vars(item)
             # Matches formats like "8080:80", "127.0.0.1:8080:80", "80/tcp", "8080:80/udp"
             parts = item.split(":")
             if len(parts) >= 2:
