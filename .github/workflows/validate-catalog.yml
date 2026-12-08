@@ -9,6 +9,7 @@ on:
       - "services.yaml"
       - "README.md"
       - "_scripts/validate_catalog.py"
+      - "_scripts/build_catalog.py"
       - "*.sh"
       - "tests/**"
       - ".github/workflows/validate-catalog.yml"

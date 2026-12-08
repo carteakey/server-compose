@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Validate the server-compose catalog without pulling or starting anything.
 
-The manifest is intentionally explicit: a new Compose example must be added to
-``catalog-validation.yaml`` before it can enter the public catalog.  Compose
+services.yaml is the single list of services: every service folder with a
+Compose file must have an entry there (and vice versa), and the README table
+must match what ``_scripts/build_catalog.py`` renders from it.
+``catalog-validation.yaml`` only holds policy (excluded roots, expected
+placeholder failures, maintained shell scripts).  Compose
 files are copied to a temporary directory so explicit ``env_file`` references
 are replaced with harmless example values instead of reading a developer's
 working-tree secrets.  The only Docker operation performed is ``config
@@ -23,6 +26,8 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_catalog  # noqa: E402
 DEFAULT_MANIFEST = ROOT / "catalog-validation.yaml"
 COMPOSE_FILENAMES = {"docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"}
 SHELL_FILENAMES = {".sh"}
@@ -107,9 +112,8 @@ def as_string_list(value: Any, label: str) -> List[str]:
     return list(value)
 
 
-def inventory_paths(manifest: Mapping[str, Any]) -> Tuple[List[str], Dict[str, Dict[str, str]]]:
+def expected_failures(manifest: Mapping[str, Any]) -> Dict[str, Dict[str, str]]:
     compose = as_mapping(manifest.get("compose"), "compose")
-    strict = as_string_list(compose.get("strict"), "compose.strict")
     expected = compose.get("expected_failures")
     if not isinstance(expected, list):
         raise ValidationFailure("compose.expected_failures: expected a list")
@@ -128,13 +132,7 @@ def inventory_paths(manifest: Mapping[str, Any]) -> Tuple[List[str], Dict[str, D
 
     if len(expected_by_path) != len(expected):
         raise ValidationFailure("compose.expected_failures: duplicate path")
-    overlap = set(strict) & set(expected_by_path)
-    if overlap:
-        raise ValidationFailure(f"compose inventory lists paths in both strict and expected_failure: {sorted(overlap)}")
-    if len(set(strict)) != len(strict):
-        raise ValidationFailure("compose.strict: duplicate path")
-    declared = strict + sorted(expected_by_path)
-    return declared, expected_by_path
+    return expected_by_path
 
 
 def excluded_roots(manifest: Mapping[str, Any]) -> List[str]:
@@ -165,18 +163,23 @@ def validate_inventory(root: Path, manifest: Mapping[str, Any]) -> Tuple[List[st
     if manifest.get("schema_version") != 1:
         raise ValidationFailure("catalog-validation.yaml: schema_version must be 1")
 
-    declared, expected = inventory_paths(manifest)
+    expected = expected_failures(manifest)
     excludes = excluded_roots(manifest)
-    discovered = discover_compose_files(root, excludes)
+    declared = discover_compose_files(root, excludes)
     declared_set = set(declared)
-    discovered_set = set(discovered)
-    missing = sorted(declared_set - discovered_set)
-    unlisted = sorted(discovered_set - declared_set)
     errors: List[str] = []
-    if missing:
-        errors.append(f"inventory missing Compose files: {', '.join(missing)}")
-    if unlisted:
-        errors.append(f"Compose files not in canonical inventory: {', '.join(unlisted)}")
+    missing_expected = sorted(set(expected) - declared_set)
+    if missing_expected:
+        errors.append(f"expected_failures lists missing Compose files: {', '.join(missing_expected)}")
+
+    services = build_catalog.load_services(root)
+    compose_dirs = {path.split("/", 1)[0] for path in declared}
+    no_entry = sorted(compose_dirs - set(services))
+    no_dir = sorted(set(services) - compose_dirs)
+    if no_entry:
+        errors.append(f"service folders missing from services.yaml: {', '.join(no_entry)}")
+    if no_dir:
+        errors.append(f"services.yaml entries without a Compose folder: {', '.join(no_dir)}")
 
     inventory = as_mapping(manifest.get("inventory"), "inventory")
     archived = as_string_list(inventory.get("archived_roots"), "inventory.archived_roots")
@@ -375,27 +378,28 @@ def safe_local_path(root: Path, service: str, compose_file: str) -> Tuple[Path, 
 
 
 def validate_services_catalog(root: Path, manifest: Mapping[str, Any], inventory: Sequence[str]) -> List[str]:
-    catalog = as_mapping(manifest.get("catalog"), "catalog")
-    services_file = catalog.get("services_file")
-    readme_file = catalog.get("readme_file")
-    if not isinstance(services_file, str) or not isinstance(readme_file, str):
-        raise ValidationFailure("catalog.services_file and catalog.readme_file are required strings")
-
-    errors: List[str] = []
-    services_data = as_mapping(load_yaml(root / services_file), services_file)
-    services = as_mapping(services_data.get("services"), f"{services_file}.services")
+    services_file = "services.yaml"
+    services = build_catalog.load_services(root)
+    errors: List[str] = list(build_catalog.schema_errors(services))
     required_fields = {
         "github_raw": ("repo", "path"),
         "github_release": ("repo", "asset"),
         "url": ("url",),
     }
     inventory_set = set(inventory)
-    for name, value in services.items():
+    upstream_count = 0
+    for name, entry in services.items():
         if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name):
             errors.append(f"{services_file}: invalid service key {name!r}")
             continue
-        entry = as_mapping(value, f"{services_file}.services.{name}")
+        if not isinstance(entry, Mapping):
+            continue
         source_type = entry.get("source_type")
+        if source_type is None:
+            if any(field in entry for field in ("repo", "asset", "branch", "path", "url", "compose_file")):
+                errors.append(f"{services_file}.services.{name}: upstream fields given without source_type")
+            continue
+        upstream_count += 1
         if source_type not in required_fields:
             errors.append(f"{services_file}.services.{name}: unsupported source_type {source_type!r}")
             continue
@@ -414,54 +418,21 @@ def validate_services_catalog(root: Path, manifest: Mapping[str, Any], inventory
         if not local_path.is_file():
             errors.append(f"{services_file}.services.{name}: local Compose file missing: {inventory_path}")
         elif inventory_path not in inventory_set:
-            errors.append(f"{services_file}.services.{name}: {inventory_path} is not in canonical inventory")
-    print(f"[catalog] PASS {services_file}: {len(services)} updater entries")
+            errors.append(f"{services_file}.services.{name}: {inventory_path} is not an active Compose file")
+    print(f"[catalog] PASS {services_file}: {len(services)} services, {upstream_count} with upstream sources")
 
-    readme = root / readme_file
-    if not readme.is_file():
-        errors.append(f"{readme_file}: README catalog file does not exist")
+    readme = root / "README.md"
+    current = readme.read_bytes().decode("utf-8")
+    try:
+        rendered = build_catalog.render_readme(current, services)
+    except SystemExit as exc:
+        errors.append(str(exc))
         return errors
-    compose_links: List[str] = []
-    for line_number, line in enumerate(readme.read_text(encoding="utf-8").splitlines(), start=1):
-        if not line.startswith("|") or "[Compose]" not in line:
-            continue
-        if line.count("|") < 6:
-            errors.append(f"{readme_file}:{line_number}: malformed catalog table row")
-        match = re.search(r"\[Compose\]\(([^)]+)\)", line)
-        if not match:
-            errors.append(f"{readme_file}:{line_number}: malformed Compose link")
-            continue
-        compose_links.append(match.group(1))
-    if len(compose_links) != len(set(compose_links)):
-        errors.append(f"{readme_file}: duplicate Compose catalog link")
-    for link in compose_links:
-        if not (root / link).is_dir():
-            errors.append(f"{readme_file}: Compose link target is not a service directory: {link}")
-        elif not any(path_is_under(path, link) for path in inventory_set):
-            errors.append(f"{readme_file}: Compose link has no active inventory file: {link}")
-
-    allow_raw = catalog.get("allow_unlisted_compose", [])
-    if not isinstance(allow_raw, list):
-        errors.append("catalog.allow_unlisted_compose: expected a list")
-        allow_raw = []
-    allowed_dirs: Dict[str, str] = {}
-    for index, item in enumerate(allow_raw):
-        entry = as_mapping(item, f"catalog.allow_unlisted_compose[{index}]")
-        path = entry.get("path")
-        reason = entry.get("reason")
-        if not isinstance(path, str) or not isinstance(reason, str) or not reason:
-            errors.append(f"catalog.allow_unlisted_compose[{index}]: path and reason are required")
-            continue
-        allowed_dirs[Path(path).parent.as_posix()] = reason
-
-    inventory_dirs = {Path(path).parent.as_posix() for path in inventory_set}
-    advertised_dirs = set(compose_links)
-    for directory in sorted(inventory_dirs - advertised_dirs):
-        if directory not in allowed_dirs:
-            errors.append(f"{readme_file}: active Compose directory is not advertised: {directory}")
-        else:
-            print(f"[catalog] EXPECTED {directory}: {allowed_dirs[directory]}")
-    print(f"[catalog] PASS {readme_file}: {len(compose_links)} Compose links")
+    if rendered != current:
+        errors.append("README.md: Applications table is out of date; run python3 _scripts/build_catalog.py")
+    else:
+        hidden = sorted(k for k, e in services.items() if isinstance(e, Mapping) and e.get("listed", True) is False)
+        print(f"[catalog] PASS README.md table matches services.yaml (not listed: {', '.join(hidden) or 'none'})")
     return errors
 
 

@@ -89,23 +89,22 @@ Only if the user approves a specific candidate:
 
 This creates `<name>/docker-compose.yml`, tries common branch names if the default fails, and appends a `services.yaml` entry.
 
-**If the scaffold fails** (upstream doesn't publish a compose file): fall back to hand-rolling a minimal compose from the project's README/docs (image, ports, volumes). In that case, skip the `services.yaml` entry — there's nothing to track — and note this to the user. Follow the existing repo style: `restart: unless-stopped`, `./data` bind mount, port mapped as `"host:container"`.
+**If the scaffold fails** (upstream doesn't publish a compose file): fall back to hand-rolling a minimal compose from the project's README/docs (image, ports, volumes). In that case, add a `services.yaml` entry with only the catalog fields (no `source_type`) and note this to the user. Follow the existing repo style: `restart: unless-stopped`, `./data` bind mount, port mapped as `"host:container"`.
 
 After scaffolding:
 
 1. Read the new compose file and summarize what the user will need to customize (volumes, env vars, ports).
 2. Run `./check-ports.sh` (or `grep` the host port across existing compose files — `check-ports.sh` currently requires bash 4+ which macOS lacks).
-3. **Insert a README table row.** Read the applications table in `README.md` to find the right category:
-   - If a matching category exists, add a row with an empty first cell (`|                    |`), matching the existing indent/alignment.
-   - If no category fits, add a new `**Category**` row in a logical spot (adjacent to related categories — e.g. Notes near Books/RSS, NVR near Home Automation).
-   - Row format: `| **Category** | [Name](homepage-url) | One-sentence description. | [GitHub](repo-url) | [Compose](<dir>) |`
-   - Match the style of nearby rows (description length, whether GitHub link is present, etc.).
-4. Verify with `git diff README.md` that the table still renders (columns aligned, no broken pipes).
+3. **Fill in the catalog fields in `services.yaml`** (never edit the README table by hand; it is generated):
+   - `name`, `category`, `description` (one sentence, no `|`), and optionally `homepage`, `github` (owner/repo) or `docs`.
+   - Use an existing category where one fits; a new category appears in the README in the order it is first used, so place the entry near related services.
+   - A hand-rolled service (no upstream compose) still needs an entry: just leave out `source_type` and the other upstream fields.
+4. Run `python3 _scripts/build_catalog.py` to regenerate the README table, then `python3 _scripts/build_catalog.py --check`.
 
 ## Guardrails
 
 - **Do not scaffold without explicit approval.** Scanning is cheap; creating directories and editing services.yaml is not. Always present the shortlist first.
 - **Do not suggest more than ~5 candidates** unless asked. This is a curation task, not a dump.
 - **Do not WebFetch the entire awesome-selfhosted list in one go.** It's huge. Fetch with a focused prompt (category or keyword) so the response stays small.
-- **Respect the repo's style.** Compose files use 2-space indent, services.yaml groups by category with `# ── Name ──` dividers, the README table has 4 columns after the category. Match existing conventions when scaffolding and editing the table.
+- **Respect the repo's style.** Compose files use 2-space indent, services.yaml is the single list of services (the README table is generated from it). Match existing conventions when scaffolding.
 - **Check for nested duplicates.** `./scan-services.sh exists` now greps service keys inside existing compose files. Still, if a candidate is a common add-on (e.g. an Ollama frontend, a Grafana sidecar), do a sanity grep before proposing it — some services live inside a parent stack's compose file.
