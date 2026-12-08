@@ -40,6 +40,44 @@ jobs:
             git diff --stat
           fi
 
+      # PRs opened with GITHUB_TOKEN do not trigger other workflows, so the
+      # "Validate Compose catalog" check never runs on them. Run it here and
+      # put the result in the PR body instead.
+      - name: Set up Python
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Validate updated catalog
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check --no-input --quiet pyyaml
+          set +e
+          python3 _scripts/validate_catalog.py > "$RUNNER_TEMP/validation.log" 2>&1
+          rc=$?
+          set -e
+          {
+            echo "Automated weekly pull of upstream compose files via \`update-compose.sh\`, plus a regenerated \`docs/index.html\`."
+            echo
+            echo "**Review diffs carefully before merging** — upstream services may have introduced breaking changes (new env vars, image renames, major database versions, volume layout changes)."
+            echo
+            if [ "$rc" -eq 0 ]; then
+              echo "### Catalog validation: ✅ passed"
+            else
+              echo "### Catalog validation: ❌ FAILED — fix before merging"
+            fi
+            echo
+            echo '<details><summary>validate_catalog.py output</summary>'
+            echo
+            echo '```'
+            grep -vE '^\[(compose|shell)\] PASS' "$RUNNER_TEMP/validation.log" | tail -60
+            echo '```'
+            echo '</details>'
+            echo
+            echo 'Re-run manually via Actions → "Update compose files" → Run workflow.'
+          } > "$RUNNER_TEMP/pr-body.md"
+
       - name: Open pull request
         if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
@@ -48,16 +86,7 @@ jobs:
           delete-branch: true
           title: "chore: weekly compose file updates"
           commit-message: "chore: pull latest upstream compose files"
-          body: |
-            Automated weekly pull of upstream `docker-compose.yml` files via
-            `update-compose.sh`, plus a regenerated `docs/index.html`.
-
-            **Review diffs carefully before merging** — upstream services may
-            have introduced breaking changes (new env vars, image renames,
-            volume layout changes, etc).
-
-            Triggered by the scheduled workflow. Re-run manually via Actions →
-            "Update compose files" → Run workflow.
+          body-path: ${{ runner.temp }}/pr-body.md
           labels: |
             automated
             compose-update

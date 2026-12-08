@@ -1,11 +1,17 @@
+# FileBrowser Quantum — active successor to the archived filebrowser/filebrowser.
+# Docs: https://filebrowserquantum.com/en/docs/getting-started/
+# Not a drop-in upgrade: settings live in data/config.yaml and the classic
+# filebrowser.db is not migrated. Set the admin password before first start.
 services:
   filebrowser:
-    image: filebrowser/filebrowser:latest
+    image: gtstef/filebrowser:stable
     container_name: filebrowser
     restart: unless-stopped
+    environment:
+      FILEBROWSER_CONFIG: "data/config.yaml"
+      FILEBROWSER_ADMIN_PASSWORD: "${FILEBROWSER_ADMIN_PASSWORD:-changeme}"
     ports:
       - "8079:80"
     volumes:
       - ./shared-files:/srv
-      - ./filebrowser.db:/database.db
-      - ./settings.json:/config/settings.json
+      - ./data:/home/filebrowser/data

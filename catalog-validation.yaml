@@ -27,7 +27,6 @@ compose:
     - cadvisor/docker-compose.yml
     - changedetection.io/docker-compose.yml
     - cloudflare-tunnel/docker-compose.yml
-    - deemix/docker-compose.yml
     - dockge/docker-compose.yml
     - epicgames-freegames/docker-compose.yml
     - filebrowser/docker-compose.yml
@@ -45,7 +44,6 @@ compose:
     - jellyfin/docker-compose.yml
     - kavita/docker-compose.yml
     - kiwix/docker-compose.yml
-    - lidarr-on-steroids/docker-compose.yml
     - lidarr/docker-compose.yml
     - linkding/docker-compose.yml
     - mealie/docker-compose.yml

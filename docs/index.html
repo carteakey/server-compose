@@ -117,19 +117,19 @@
 <header>
   <h1>server-compose</h1>
   <p class="sub">
-    63 self-hosted services with ready-to-use Docker Compose files.
+    61 self-hosted services with ready-to-use Docker Compose files.
     <a href="https://github.com/carteakey/server-compose">View on GitHub →</a>
   </p>
 </header>
 <main>
   <div class="controls">
-    <input id="search" type="search" placeholder="Search 63 services..." autofocus>
+    <input id="search" type="search" placeholder="Search 61 services..." autofocus>
     <div id="chips" class="chips"></div>
   </div>
   <div id="grid" class="grid"></div>
   <div id="empty" class="empty" hidden>No services match your filter.</div>
 </main>
-<footer>Generated 2026-12-08 16:51 UTC · <a href="https://github.com/carteakey/server-compose">github.com/carteakey/server-compose</a></footer>
+<footer>Generated 2026-12-08 17:10 UTC · <a href="https://github.com/carteakey/server-compose">github.com/carteakey/server-compose</a></footer>
 <script>
 const SERVICES = [
   {"category":"Dashboard","name":"Homepage","description":"A highly customizable homepage (or startpage / application dashboard) with Docker and service API integrations. Sample configurations are present for most of the listed apps.","homepage":"https://gethomepage.dev","github":"https://github.com/gethomepage/homepage","compose":"homepage"},
@@ -150,10 +150,8 @@ const SERVICES = [
   {"category":"Media Downloaders","name":"Transmission-OpenVPN","description":"Run Transmission (Torrent Downloader) only when OpenVPN has an active tunnel. All _arr_ applications will use it to download media.","homepage":"https://haugene.github.io/docker-transmission-openvpn/","github":"https://github.com/haugene/docker-transmission-openvpn","compose":"transmission-openvpn"},
   {"category":"Media Downloaders","name":"Radarr","description":"Radarr is an independent fork of Sonarr reworked for automatically downloading movies via Usenet and BitTorrent, à la Couchpotato.","homepage":"https://radarr.video/","github":"https://github.com/Radarr/Radarr","compose":"radarr"},
   {"category":"Media Downloaders","name":"Sonarr","description":"Automatic TV Shows downloader and manager for Usenet and BitTorrent.","homepage":"https://sonarr.tv/","github":"https://github.com/Sonarr/Sonarr","compose":"sonarr"},
-  {"category":"Media Downloaders","name":"Lidarr-on-steroids","description":"A modded version of Lidarr with Native Deemix integration as an indexer and downloader for Lidarr.","homepage":"https://github.com/youegraillot/lidarr-on-steroids","github":"https://github.com/youegraillot/lidarr-on-steroids","compose":"lidarr-on-steroids"},
   {"category":"Media Downloaders","name":"Prowlarr","description":"Indexer manager/proxy built on the popular _arr_ stack to integrate with your PVR apps.","homepage":"https://wiki.servarr.com/prowlarr","github":"https://github.com/Prowlarr/Prowlarr","compose":"prowlarr"},
   {"category":"Media Downloaders","name":"Bazarr","description":"Companion application to Sonarr and Radarr that manages and downloads subtitles.","homepage":"https://www.bazarr.media/","github":"https://github.com/morpheus65535/bazarr","compose":"bazarr"},
-  {"category":"Media Downloaders","name":"Deemix","description":"Barebone deezer downloader library.","homepage":"https://deemix.app/","github":"","compose":"deemix"},
   {"category":"File Sharing & Backup","name":"Immich","description":"High performance self-hosted photo and video backup solution.","homepage":"https://immich.app/","github":"https://github.com/immich-app/immich","compose":"immich"},
   {"category":"File Sharing & Backup","name":"Nextcloud","description":"A safe home for all your data. Access & share your files, calendars, contacts, mail & more from any device, on your terms.","homepage":"https://nextcloud.com/install/#instructions-server","github":"https://github.com/nextcloud/server","compose":"nextcloud"},
   {"category":"File Sharing & Backup","name":"Paperless-ngx","description":"Paperless-ngx is a document management system that transforms your physical documents into a searchable online archive so you can keep, well, less paper.","homepage":"https://docs.paperless-ngx.com","github":"https://github.com/paperless-ngx/paperless-ngx","compose":"paperless-ngx"},
@@ -165,13 +163,13 @@ const SERVICES = [
   {"category":"Tools","name":"Epic Games Store Weekly Free Games","description":"Automatically redeem promotional free games from the Epic Games Store.","homepage":"https://hub.docker.com/r/charlocharlie/epicgames-freegames","github":"https://github.com/claabs/epicgames-freegames-node","compose":"epicgames-freegames"},
   {"category":"Tools","name":"pyLoad","description":"Free & Open Source lightweight download manager written in Python.","homepage":"https://pyload.net","github":"https://github.com/pyload/pyload","compose":"pyload"},
   {"category":"Tools","name":"changedetection.io","description":"Web Site Change Detection and notifications.","homepage":"https://github.com/dgtlmoon/changedetection.io","github":"https://github.com/dgtlmoon/changedetection.io","compose":"changedetection.io"},
-  {"category":"Tools","name":"FileFlows","description":"Fileflows lets you process files through a simple rule flow.","homepage":"https://fileflows.com/","github":"https://github.com/revenz/FileFlows","compose":"fileflows"},
+  {"category":"Tools","name":"FileFlows","description":"Fileflows lets you process files through a simple rule flow.","homepage":"https://fileflows.com/","github":"https://fileflows.com/docs","compose":"fileflows"},
   {"category":"Tools","name":"Stirling PDF","description":"Self-hosted PDF manipulation tool (merge, split, convert, OCR).","homepage":"https://stirlingpdf.io/","github":"https://github.com/Stirling-Tools/Stirling-PDF","compose":"stirling-pdf"},
   {"category":"Tools","name":"IT Tools","description":"Collection of handy developer utilities (hash generators, encoders, etc).","homepage":"https://it-tools.tech/","github":"https://github.com/CorentinTh/it-tools","compose":"it-tools"},
   {"category":"Tools","name":"SearXNG","description":"Privacy-respecting meta search engine aggregating 70+ sources.","homepage":"https://docs.searxng.org/","github":"https://github.com/searxng/searxng","compose":"searxng"},
   {"category":"Tools","name":"UpSnap","description":"Wake-on-LAN dashboard to wake up network devices on demand.","homepage":"https://github.com/seriousm4x/upsnap","github":"https://github.com/seriousm4x/upsnap","compose":"upsnap"},
   {"category":"Tools","name":"Kiwix","description":"Offline reader for Wikipedia, StackExchange, and other online wikis.","homepage":"https://www.kiwix.org/","github":"https://github.com/kiwix/kiwix-tools","compose":"kiwix"},
-  {"category":"Tools","name":"Filebrowser","description":"Web-based file manager to browse, upload, download, and share files.","homepage":"https://filebrowser.org/","github":"https://github.com/filebrowser/filebrowser","compose":"filebrowser"},
+  {"category":"Tools","name":"FileBrowser Quantum","description":"Web-based file manager to browse, upload, download, and share files (active successor to the archived File Browser).","homepage":"https://filebrowserquantum.com/","github":"https://github.com/gtsteffaniak/filebrowser","compose":"filebrowser"},
   {"category":"Finance","name":"Firefly III","description":"\"Firefly III\" is a (self-hosted) manager for your personal finances.","homepage":"https://www.firefly-iii.org","github":"https://github.com/firefly-iii/firefly-iii/","compose":"firefly-iii"},
   {"category":"Finance","name":"Actual Budget","description":"Actual Budget is a super fast and privacy-focused app for managing your finances.","homepage":"https://actualbudget.org","github":"https://github.com/actualbudget/actual","compose":"actual-budget"},
   {"category":"Server Monitoring","name":"cAdvisor","description":"Automatically monitors container metrics.","homepage":"https://github.com/google/cadvisor","github":"https://github.com/google/cadvisor","compose":"cadvisor"},
