@@ -337,13 +337,8 @@ fleet: "Services registry" {
     paperless_ngx: "paperless-ngx" {
       class: stack
       grid-columns: 2
-      broker: "broker" {
-        class: icon
-        shape: image
-        width: 144
-        height: 144
-        icon: ${di}/redis.svg
-      }
+      broker: "broker"
+      broker.class: service
       db: "db"
       db.class: service
       webserver: "webserver (8000)" {
@@ -357,15 +352,36 @@ fleet: "Services registry" {
 
     photoprism: "photoprism" {
       class: stack
-      grid-columns: 1
+      grid-columns: 2
       mariadb: "mariadb"
       mariadb.class: service
+      ollama: "ollama" {
+        class: icon
+        shape: image
+        width: 144
+        height: 144
+        icon: ${di}/ollama.svg
+      }
+      open_webui: "open-webui (8080)" {
+        class: icon
+        shape: image
+        width: 144
+        height: 144
+        icon: ${di}/open-webui.svg
+      }
       photoprism: "photoprism (2342)" {
         class: icon
         shape: image
         width: 144
         height: 144
         icon: ${di}/photoprism.svg
+      }
+      watchtower: "watchtower" {
+        class: icon
+        shape: image
+        width: 144
+        height: 144
+        icon: ${di}/watchtower.svg
       }
     }
 
@@ -1028,13 +1044,15 @@ fleet: "Services registry" {
     searxng: "searxng" {
       class: stack
       grid-columns: 1
-      searxng: "searxng (8089)" {
+      core: "core (\${SEARXNG_PORT)" {
         class: icon
         shape: image
         width: 144
         height: 144
         icon: ${di}/searxng.svg
       }
+      valkey: "valkey"
+      valkey.class: service
     }
 
     stirling_pdf: "stirling-pdf" {
