@@ -3,12 +3,12 @@ services:
     image: lscr.io/linuxserver/pyload-ng:latest
     container_name: pyload-ng
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=Canada/Eastern
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
     volumes:
       - ./config:/config
-      - /path/to/Downloads:/downloads #Your Download Location
+      - ${DOWNLOADS_PATH:-./downloads}:/downloads #Your Download Location
     ports:
       - 8001:8000
       - 9666:9666 #optional

@@ -7,8 +7,8 @@ services:
       - "8083:8083"
     volumes:
       - ./config:/config
-      - <path_to_books>:/books
+      - ${BOOKS_PATH:-./books}:/books
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=<your_timezone>
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}

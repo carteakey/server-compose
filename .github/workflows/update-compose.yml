@@ -16,6 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
       - name: Run update-compose.sh
         run: ./update-compose.sh --verbose
         # Exits 0 even if some services fail; we still want to PR whatever
@@ -27,8 +32,11 @@ jobs:
         # file; we don't want those in the PR.
         run: find . -name '*.bak.*' -type f -delete
 
-      - name: Regenerate static page
-        run: ./gen-page.sh
+      - name: Regenerate service READMEs, .env.example files and static page
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input --quiet pyyaml
+          python3 _scripts/build_catalog.py
+          ./gen-page.sh
 
       - name: Detect changes
         id: diff
@@ -45,16 +53,9 @@ jobs:
       # PRs opened with GITHUB_TOKEN do not trigger other workflows, so the
       # "Validate Compose catalog" check never runs on them. Run it here and
       # put the result in the PR body instead.
-      - name: Set up Python
-        if: steps.diff.outputs.changed == 'true'
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.x"
-
       - name: Validate updated catalog
         if: steps.diff.outputs.changed == 'true'
         run: |
-          python -m pip install --disable-pip-version-check --no-input --quiet pyyaml
           set +e
           python3 _scripts/validate_catalog.py > "$RUNNER_TEMP/validation.log" 2>&1
           rc=$?

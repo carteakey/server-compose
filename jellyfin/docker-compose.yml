@@ -8,8 +8,8 @@ services:
     volumes:
       - ./config:/config
       - ./cache:/cache
-      - /path/to/TV:/tv #Update 
-      - /path/to/Movies:/movies #Update
+      - ${TV_PATH:-./tv}:/tv #Update 
+      - ${MOVIES_PATH:-./movies}:/movies #Update
     restart: 'unless-stopped'
 
     # # Optional - alternative address used for autodiscovery

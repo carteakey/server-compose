@@ -21,14 +21,11 @@ inventory:
 compose:
   # Every Compose file outside excluded_roots is validated; the list of
   # services lives in services.yaml.
-  # These two public examples intentionally retain user-facing placeholders
-  # that are not valid Compose values until the reader customizes them.  The
+  # This upstream example intentionally retains a user-facing placeholder
+  # that is not a valid Compose value until the reader customizes it.  The
   # validator still invokes `docker compose config --quiet` and requires the
   # documented failure; an unlisted or different failure is a gate error.
   expected_failures:
-    - path: calibre-web/docker-compose.yml
-      match: "undefined volume"
-      reason: "<path_to_books> is an intentional host-path placeholder; Compose interprets it as an undeclared named volume until customized."
     - path: actual-budget/docker-compose.yml
       match: "environment must be a mapping"
       reason: "The upstream sample leaves a comment-only environment block and instructs users to remove it when no options are configured."

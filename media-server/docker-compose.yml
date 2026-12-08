@@ -20,9 +20,9 @@ services:
     image: ghcr.io/hotio/jellyfin:latest
     container_name: jellyfin
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/jellyfin:/config
@@ -39,9 +39,9 @@ services:
     image: ghcr.io/hotio/sonarr:latest
     container_name: sonarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/sonarr:/config
@@ -55,9 +55,9 @@ services:
     image: ghcr.io/hotio/radarr:latest
     container_name: radarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/radarr:/config
@@ -71,9 +71,9 @@ services:
     image: ghcr.io/hotio/lidarr:latest
     container_name: lidarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/lidarr:/config
@@ -89,9 +89,9 @@ services:
     image: ghcr.io/hotio/readarr:latest
     container_name: readarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/readarr:/config
@@ -105,9 +105,9 @@ services:
     image: ghcr.io/hotio/prowlarr:latest
     container_name: prowlarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/prowlarr:/config
@@ -119,9 +119,9 @@ services:
     image: ghcr.io/hotio/qbittorrent:latest
     container_name: qbittorrent
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
       - WEBUI_PORT=8080
     volumes:
@@ -137,9 +137,9 @@ services:
     image: ghcr.io/hotio/bazarr:latest
     container_name: bazarr
     environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TZ:-UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
       - UMASK=022
     volumes:
       - ./config/bazarr:/config
@@ -154,7 +154,7 @@ services:
     init: true
     container_name: seerr
     environment:
-      - TZ=${TZ:-UTC}
+      - TZ=${TZ:-Etc/UTC}
       - PORT=5055
     ports:
       - "5055:5055"
@@ -166,7 +166,7 @@ services:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
     environment:
-      - TZ=${TZ:-UTC}
+      - TZ=${TZ:-Etc/UTC}
       - LOG_LEVEL=info
     ports:
       - "8191:8191"
@@ -176,7 +176,7 @@ services:
     image: ghcr.io/kieraneglin/pinchflat:latest
     container_name: pinchflat
     environment:
-      - TZ=${TZ:-UTC}
+      - TZ=${TZ:-Etc/UTC}
       - LOG_LEVEL=info
       - YT_DLP_WORKER_CONCURRENCY=1
     volumes:

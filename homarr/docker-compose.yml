@@ -9,4 +9,4 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./appdata:/appdata
     environment:
-      - TZ=<your_timezone>
+      - TZ=${TZ:-Etc/UTC}

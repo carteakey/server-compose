@@ -433,6 +433,14 @@ def validate_services_catalog(root: Path, manifest: Mapping[str, Any], inventory
     else:
         hidden = sorted(k for k, e in services.items() if isinstance(e, Mapping) and e.get("listed", True) is False)
         print(f"[catalog] PASS README.md table matches services.yaml (not listed: {', '.join(hidden) or 'none'})")
+
+    outputs = build_catalog.service_outputs(root, services)
+    stale = sorted(relpath(root, p) for p, content in outputs.items()
+                   if not p.is_file() or p.read_bytes().decode("utf-8") != content)
+    if stale:
+        errors.append(f"generated service files are out of date ({', '.join(stale)}); run python3 _scripts/build_catalog.py")
+    else:
+        print(f"[catalog] PASS {len(outputs)} generated service READMEs and .env.example files are current")
     return errors
 
 

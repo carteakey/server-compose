@@ -3,14 +3,14 @@ services:
     image: revenz/fileflows
     container_name: fileflows
     environment:
-      - TZ=Pacific/Auckland
-      - TempPathHost=/path/to/temp
+      - TZ=${TZ:-Etc/UTC}
+      - TempPathHost=${TEMP_PATH:-/tmp/fileflows}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /path/to/data:/app/Data
-      - /path/to/logs:/app/Logs
-      - /path/to/temp:/temp
-      - /path/to/media:/media
+      - ${DATA_PATH:-./data}:/app/Data
+      - ${LOGS_PATH:-./logs}:/app/Logs
+      - ${TEMP_PATH:-/tmp/fileflows}:/temp
+      - ${MEDIA_PATH:-./media}:/media
     ports:
       - 5002:5000
     restart: unless-stopped

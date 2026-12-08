@@ -6,7 +6,7 @@ services:
       - ./books:/books
       - ./config:/kavita/config
     environment:
-      - TZ=UTC
+      - TZ=${TZ:-Etc/UTC}
       - DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true
     ports:
       - "5001:5000"

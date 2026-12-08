@@ -1,3 +1,8 @@
 .DS_Store
 *.bak.*
 __pycache__/
+
+# Your local settings (copy from .env.example). Never commit these.
+.env
+# Upstream Firefly III sample, referenced by its compose file.
+!firefly-iii/.env
