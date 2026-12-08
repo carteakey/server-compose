@@ -74,9 +74,9 @@ services:
 
   actual-budget:
     source_type: github_raw
-    repo: actualbudget/actual-server
+    repo: actualbudget/actual
     branch: master
-    path: docker-compose.yml
+    path: packages/sync-server/docker-compose.yml
 
   # ── Media ───────────────────────────────────────────────────────────────
 
