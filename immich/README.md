@@ -27,6 +27,7 @@ This file is pulled from upstream by `update-compose.sh`; local edits are overwr
 | Container | Host path:Container path |
 |---|---|
 | immich-server | `${UPLOAD_LOCATION}:/data` |
+| immich-server | `./cache:/cache` |
 | immich-server | `/etc/localtime:/etc/localtime:ro` |
 | database | `${DB_DATA_LOCATION}:/var/lib/postgresql/data` |
 <!-- generated:end -->
